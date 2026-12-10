@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#173f36">
+  <meta name="description" content="Organiza las compras, el presupuesto y el ahorro de tu departamento.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Mi Departamento</title>
+</head>
+<body>
+  <div id="authScreen" class="auth-wrap hidden">
+    <div class="auth-card">
+      <div class="brand-mark">⌂</div>
+      <p class="eyebrow">TU PROYECTO, BAJO CONTROL</p>
+      <h1>Mi Departamento</h1>
+      <p class="muted">Ingresa para sincronizar tus compras y ahorros entre tus dispositivos.</p>
+      <form id="authForm">
+        <label>Correo electrónico<input id="email" type="email" autocomplete="email" required placeholder="tu@correo.com"></label>
+        <label>Contraseña<input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo 6 caracteres"></label>
+        <div class="auth-actions">
+          <button class="primary" type="submit" id="loginBtn">Iniciar sesión</button>
+          <button class="secondary" type="button" id="signupBtn">Crear cuenta</button>
+        </div>
+      </form>
+      <p id="authMessage" class="message" role="status"></p>
+      <p class="tiny muted">Tu información se guarda en una cuenta privada. No compartas tu contraseña.</p>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark small">⌂</span><div><b>Mi Departamento</b><small>Planificador personal</small></div></div>
+      <nav id="sideNav" class="nav-list">
+        <button data-page="inicio" class="nav-item active">▦ <span>Inicio</span></button>
+        <button data-page="ambientes" class="nav-item">⌂ <span>Mis ambientes</span></button>
+        <button data-page="compras" class="nav-item">☷ <span>Lista de compras</span></button>
+        <button data-page="acabados" class="nav-item">▧ <span>Acabados</span></button>
+        <button data-page="presupuesto" class="nav-item">＄ <span>Presupuesto</span></button>
+        <button data-page="ahorro" class="nav-item">◷ <span>Plan de ahorro</span></button>
+        <button data-page="reportes" class="nav-item">▥ <span>Reportes</span></button>
+        <button data-page="ajustes" class="nav-item">⚙ <span>Ajustes</span></button>
+      </nav>
+      <div class="sidebar-bottom"><span id="syncStatus" class="sync"><i></i> Conectando…</span><button id="logoutBtn" class="logout">Cerrar sesión</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow" id="pageEyebrow">RESUMEN DEL PROYECTO</p><h1 id="pageTitle">Inicio</h1></div>
+        <div class="user-pill"><span class="avatar">M</span><span id="userEmail">Mi cuenta</span></div>
+      </header>
+      <section id="pageContent" class="page-content"></section>
+      <footer class="footer">Mi Departamento <span>•</span> Tus metas, paso a paso</footer>
+    </main>
+    <nav id="mobileNav" class="mobile-nav">
+      <button data-page="inicio" class="active">▦<small>Inicio</small></button>
+      <button data-page="ambientes">⌂<small>Ambientes</small></button>
+      <button data-page="compras">☷<small>Compras</small></button>
+      <button data-page="ahorro">◷<small>Ahorro</small></button>
+      <button data-page="ajustes">⚙<small>Ajustes</small></button>
+    </nav>
+  </div>
+
+  <dialog id="itemDialog">
+    <form id="itemForm" method="dialog" class="dialog-form">
+      <div class="dialog-head"><div><p class="eyebrow">REGISTRO DEL PROYECTO</p><h2 id="dialogTitle">Agregar producto</h2></div><button type="button" class="icon-btn" id="closeDialog" aria-label="Cerrar">✕</button></div>
+      <input type="hidden" id="itemId">
+      <label>Nombre del producto<input id="itemName" required maxlength="120" placeholder="Ej. Refrigeradora"></label>
+      <div class="form-grid">
+        <label>Ambiente<select id="itemRoom"></select></label>
+        <label>Categoría<select id="itemCategory"><option>Electrodomésticos</option><option>Muebles</option><option>Iluminación</option><option>Decoración</option><option>Sanitarios</option><option>Grifería</option><option>Pisos</option><option>Paredes</option><option>Techo</option><option>Puertas y ventanas</option><option>Otros</option></select></label>
+        <label>Cantidad<input id="itemQty" type="number" min="1" step="1" value="1" required></label>
+        <label>Precio unitario (S/)<input id="itemPrice" type="number" min="0" step="0.01" value="0" required></label>
+        <label>Importe pagado (S/)<input id="itemPaid" type="number" min="0" step="0.01" value="0"></label>
+        <label>Prioridad<select id="itemPriority"><option>Media</option><option>Alta</option><option>Baja</option></select></label>
+        <label>Estado<select id="itemStatus"><option>Pendiente</option><option>En proceso</option><option>Comprado</option></select></label>
+        <label>Tienda / proveedor<input id="itemStore" maxlength="100" placeholder="Tienda o proveedor"></label>
+      </div>
+      <label>Enlace de compra<input id="itemUrl" type="url" placeholder="https://…"></label>
+      <label>Notas<textarea id="itemNotes" rows="2" placeholder="Medidas, color, modelo…"></textarea></label>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Cancelar</button><button type="submit" class="primary">Guardar producto</button></div>
+      <p id="itemError" class="message"></p>
+    </form>
+  </dialog>
+
+  <dialog id="savingDialog">
+    <form id="savingForm" method="dialog" class="dialog-form">
+      <div class="dialog-head"><div><p class="eyebrow">PLAN DE AHORRO</p><h2>Registrar ahorro</h2></div><button type="button" class="icon-btn" id="closeSaving">✕</button></div>
+      <label>Monto ahorrado (S/)<input id="savingAmount" type="number" min="0.01" step="0.01" required></label>
+      <label>Fecha<input id="savingDate" type="date" required></label>
+      <label>Nota<input id="savingNote" maxlength="120" placeholder="Ej. Ahorro de diciembre"></label>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancelSaving">Cancelar</button><button type="submit" class="primary">Registrar</button></div>
+    </form>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
